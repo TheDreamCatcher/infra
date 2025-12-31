@@ -1,0 +1,12 @@
+services:
+  php-pure:
+    container_name: php-pure
+    build: .
+    expose:
+      - "9000"
+    networks:
+      - infra
+
+networks:
+  infra:
+    external: true
