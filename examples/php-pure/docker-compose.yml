@@ -3,7 +3,7 @@ services:
     container_name: php-pure
     build: .
     expose:
-      - "9000"
+      - "80"
     networks:
       - infra
 

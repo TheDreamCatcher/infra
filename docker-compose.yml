@@ -10,9 +10,9 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./certs:/etc/nginx/certs:ro
     networks:
-      - infra
+      - infra-network
 
 networks:
-  infra:
+  infra-network:
     driver: bridge
-    name: infra
+    name: infra-network

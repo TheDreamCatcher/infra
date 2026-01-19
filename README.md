@@ -26,9 +26,9 @@ Add nginx config
 - Copy ./nginx/conf.d/service-name.conf.example -> ./nginx/conf.d/pure-php.conf
 - Replace template data SERVICE_NAME / DOMAIN / PORT
 
-Reload web-server container
+Reload web-server config
 ```bash
-docker-compose restart infra-web-server
+docker exec infra-web-server nginx -s reload
 ```
 
 Add info to .hosts file
