@@ -1,0 +1,4 @@
+*.conf
+# Пока не готово
+service-name.conf.example
+service-name.ssl.conf.example

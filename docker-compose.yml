@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  infra-web-server:
+    container_name: infra-web-server
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certs:/etc/nginx/certs:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+    networks:
+      - infra-network
+
+  infra-mysql:
+    container_name: infra-mysql
+    image: mysql:8.0
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Moscow
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - infra-mysql-data:/var/lib/mysql
+    networks:
+      - infra-network
+
+  infra-redis:
+    container_name: infra-redis
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command:
+      - redis-server
+      - --requirepass
+      - root
+      - --appendonly
+      - "yes"
+    volumes:
+      - infra-redis-data:/data
+    networks:
+      - infra-network
+
+  infra-mongo:
+    container_name: infra-mongo
+    image: mongo:8
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root
+    volumes:
+      - infra-mongo-data:/data/db
+    networks:
+      - infra-network
+
+volumes:
+  infra-mysql-data:
+  infra-redis-data:
+  infra-mongo-data:
+
+networks:
+  infra-network:
+    driver: bridge
+    name: infra-network
