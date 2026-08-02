@@ -4,6 +4,7 @@ services:
   infra-web-server:
     container_name: infra-web-server
     image: nginx:alpine
+    restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
@@ -42,8 +43,6 @@ services:
       - "6379:6379"
     command:
       - redis-server
-      - --requirepass
-      - root
       - --appendonly
       - "yes"
     volumes:
@@ -65,10 +64,40 @@ services:
     networks:
       - infra-network
 
+  infra-kafka:
+    image: confluentinc/cp-kafka:7.7.1
+    container_name: infra-kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,PLAINTEXT_HOST://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://infra-kafka:9092,PLAINTEXT_HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@infra-kafka:9093
+
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+    volumes:
+      - infra-kafka-data:/var/lib/kafka/data
+    networks:
+      - infra-network
+
 volumes:
   infra-mysql-data:
   infra-redis-data:
   infra-mongo-data:
+  infra-kafka-data:
 
 networks:
   infra-network:

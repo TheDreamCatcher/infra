@@ -46,3 +46,43 @@ Password: root
 ```mysql
 CREATE DATABASE IF NOT EXISTS my_service;
 ```
+
+## Mongo
+Креды для сервисов
+```bash
+Host: infra-mongo
+Port: 27017
+User: root
+Password: root
+```
+
+Если нужен дамп сервиса, можно через lens прокинуть порт
+```bash
+mongodump \
+  --uri="mongodb://web-dev:qwerty123@172.26.0.1:27018/web_static_content" \
+  --out ./web_static_content.dump
+```
+
+```bash
+& "C:\Program Files\MongoDB\Tools\100\bin\mongorestore.exe" `
+  --host localhost `
+  --port 27017 `
+  --username root `
+  --password root `
+  --drop `
+  "C:\Users\thedr\Desktop\web_static_content.dump"
+```
+
+
+
+
+Каждый сервис сам ответственнен, чтобы заводить себе базу
+
+## Redis
+Креды для сервисов
+```bash
+Host: infra-redis
+Port: 6379
+User: root
+Password: root
+```
